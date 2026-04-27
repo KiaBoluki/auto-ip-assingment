@@ -51,18 +51,9 @@ netsh interface ipv4 set dns name="%adapterName%" static %dnsPrimary% primary va
 netsh interface ipv4 add dns name="%adapterName%" %dnsAlternative% index=2 validate=no >nul
 arp -d * >nul 2>&1
 
-:: 2. Efficient Progress Bar (Single Loop)
-set "fullBar=###############"
-set "emptyBar=               "
+
 for /L %%i in (1,1,!pauseTime!) do (
-    :: Calculate bar lengths
-    set /a fillLen=%%i
-    set /a emptyLen=!pauseTime!-%%i
-    
-    :: Use string slicing for the bars
-    for %%a in (!fillLen!) do set "fill=!fullBar:~0,%%a!"
-    for %%b in (!emptyLen!) do set "empty=!emptyBar:~0,%%b!"
-    set /a "percent=(%%i * 100) / !pauseTime!"
+    set /a countDown=!pauseTime!-%%i
     cls
     echo !Cyan!======================================================================
     echo             NETWORK ADAPTER: %adapterName% 
@@ -70,7 +61,7 @@ for /L %%i in (1,1,!pauseTime!) do (
     echo ======================================================================!Reset!
     echo.
     echo !Yellow![^^!] Status: Applying Settings... Done.
-    echo [!fill!!empty!] !percent!%%!Reset!
+    echo !Yellow![^^!] Waiting for network to stabilize: !countDown! seconds remaining...!Reset!
     timeout /t 1 /nobreak >nul
 )
 
